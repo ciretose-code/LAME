@@ -5,6 +5,10 @@
 /*.xcodeproj
 xcuserdata/
 DerivedData/
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
 
 # Official tarball cache + extracted tree (script re-fetches as needed)
 /vendor/
