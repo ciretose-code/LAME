@@ -1,0 +1,29 @@
+.DS_Store
+.swiftpm/
+.build/
+/Packages/
+/*.xcodeproj
+xcuserdata/
+DerivedData/
+
+# Official tarball cache + extracted tree (script re-fetches as needed)
+/vendor/
+*.tar.gz
+*.tar.bz2
+
+# Per-SDK configure/make output
+/build/
+
+# Autotools / compiler leftovers if someone configures in-tree
+*.o
+*.lo
+*.la
+*.a
+.libs/
+autom4te.cache/
+config.log
+config.status
+libtool
+
+# Keep the built xcframework in-repo for local-first use once created.
+# Re-run ./scripts/build-xcframework.sh after a clean checkout if it is missing.
