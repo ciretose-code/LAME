@@ -12,14 +12,10 @@ let package = Package(
         .library(name: "LAME", targets: ["LAME"]),
     ],
     targets: [
-        // Local development / local-first checkout: run
-        //   ./scripts/build-xcframework.sh
-        // so LAME.xcframework exists at the package root (committed when size allows).
-        // A GitHub release zip + checksum can replace this path later without
-        // changing the product name.
         .binaryTarget(
             name: "LAME",
-            path: "LAME.xcframework"
+            url: "https://github.com/ciretose-code/LAME/releases/download/4.0.0/LAME.xcframework.zip",
+            checksum: "b20ed516b28d81fc8d47aee79bffec2017524c3af1cb9b1c2b0d3321325fc941"
         ),
     ]
 )

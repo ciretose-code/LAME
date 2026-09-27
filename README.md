@@ -1,22 +1,43 @@
-# CastSnipLAME
+# LAME
 
-Dynamic [LAME](https://lame.sourceforge.io) **4.0** packaged as an Apple xcframework and a Swift package that exposes the same product name as [BB9z/LAME-xcframework](https://github.com/BB9z/LAME-xcframework): `LAME`.
+[LAME](https://lame.sourceforge.io) **4.0** as a dynamic Apple xcframework, published as a Swift package.
 
-CastSnip (macOS) will switch from BB9z’s 3.100 binary to this package. This repo is standalone — it is not the CastSnip app.
+The product name is `LAME`, so existing `import LAME` call sites keep working.
 
-Owner: Eric Wuehler.
+## Install
+
+```swift
+dependencies: [
+    .package(url: "https://github.com/ciretose-code/LAME.git", from: "4.0.0"),
+]
+```
+
+```swift
+.product(name: "LAME", package: "LAME")
+```
+
+```swift
+import LAME
+
+let lame = lame_init()
+```
+
+App targets must **embed** `LAME.framework`. LAME is LGPL, so it has to stay a replaceable dynamic library — do not statically link it.
+
+## Platforms
+
+| | |
+|---|---|
+| macOS | Apple Silicon (arm64) |
+| iOS | Device arm64, Simulator arm64 |
+
+There is no Intel slice.
 
 ## Why 4.0, and why dynamic?
 
-| | BB9z/LAME-xcframework | This package |
-|---|---|---|
-| LAME version | 3.100 (2017) | **4.0** (2026) |
-| Linkage | Dynamic (LGPL) | Dynamic (LGPL) |
-| Platforms | All Apple OSes | macOS Apple Silicon (arm64) only; iOS device + simulator arm64 when the build succeeds |
+LAME 4.0 is the current upstream release (2026). It includes the 3.101 accumulated fixes plus later compiler, bug, and security work. See [upstream history](https://svn.code.sf.net/p/lame/svn/trunk/lame/doc/html/history.html).
 
 LAME is LGPL. Shipping it inside an app requires **dynamic** linking so the library can be replaced. This project never produces a static archive for distribution.
-
-4.0 is a real upstream release after a long gap: it includes 3.101’s accumulated fixes plus additional compiler, bug, and security work. See [upstream history](https://svn.code.sf.net/p/lame/svn/trunk/lame/doc/html/history.html).
 
 ## License
 
@@ -28,18 +49,18 @@ If you ship this xcframework in an app:
 2. Acknowledge LAME and link to https://lame.sourceforge.io/
 3. Release any modifications to LAME under the LGPL.
 
-## How to build
+## How to rebuild
 
-Requires macOS and Xcode (this tree was built with Xcode 27).
+Requires macOS and Xcode.
 
 ```bash
 ./scripts/build-xcframework.sh
 ```
 
-That script is the source of truth. It:
+That script:
 
 1. Downloads the official tarball if needed and checks sha256.
-2. Configures and compiles **per SDK / arch** (`--disable-frontend`, shared library only). macOS is arm64 only — no Intel slice.
+2. Configures and compiles per SDK / arch (`--disable-frontend`, shared library only). macOS is arm64 only.
 3. Wraps each slice as `LAME.framework` (headers + module map + `@rpath` install name).
 4. Runs `xcodebuild -create-xcframework`.
 
@@ -49,7 +70,14 @@ macOS-only:
 BUILD_IOS=0 ./scripts/build-xcframework.sh
 ```
 
-After a successful run, `LAME.xcframework` sits at the package root. `Package.swift` points a `binaryTarget` at that path. For a local-first checkout the built xcframework is committed when size is reasonable; otherwise run the script before resolving the package.
+To publish a new binary release:
+
+```bash
+ditto -c -k --keepParent LAME.xcframework LAME.xcframework.zip
+swift package compute-checksum LAME.xcframework.zip
+```
+
+Put the checksum in `Package.swift`, tag the release, and attach `LAME.xcframework.zip`.
 
 ### Official source pin
 
@@ -63,60 +91,15 @@ Same URL and checksum as Homebrew’s `lame` formula and Debian’s `lame_4.0.or
 ### Configure notes
 
 - `--disable-frontend` — library only; no `lame` CLI.
-- `--disable-decoder` — LAME 4.0 requires [libmpg123](https://www.mpg123.de/) for decode. Disabling it keeps the xcframework self-contained (encoder only; enough for CastSnip).
+- `--disable-decoder` — LAME 4.0 requires [libmpg123](https://www.mpg123.de/) for decode. Disabling it keeps the xcframework self-contained (encoder only).
 - `--enable-shared --disable-static` — dynamic `.dylib` only.
 - `ac_cv_prog_cc_c23=no` and `-Wno-implicit-function-declaration` — LAME 4.0 still calls undeclared legacy ID3 APIs that fail as C23 ([upstream bug 517](https://sourceforge.net/p/lame/bugs/517/)).
-
-## Swift package
-
-```swift
-// Product name matches BB9z so CastSnip keeps `import LAME`.
-.library(name: "LAME", targets: ["LAME"])
-```
-
-Local path (development):
-
-```swift
-.package(path: "../CastSnipLAME")
-```
-
-or the GitHub URL:
-
-```swift
-.package(url: "https://github.com/ewuehler/CastSnipLAME.git", branch: "main")
-```
-
-Then depend on `.product(name: "LAME", package: "LAME")` (Xcode may show the folder name `CastSnipLAME` as the package identity for a path dependency — the **product** is still `LAME`).
-
-In application code the import does not change:
-
-```swift
-import LAME
-
-let flags = lame_init()
-```
-
-CastSnip today (or a worktree) that points at `https://github.com/BB9z/LAME-xcframework.git` only needs the package URL/path changed. Keep the product name `LAME`.
-
-A hosted release zip + checksum can replace the path `binaryTarget` later without renaming the product.
-
-## Switching CastSnip off BB9z
-
-1. Build this package (`./scripts/build-xcframework.sh`) so `LAME.xcframework` exists.
-2. In CastSnip, replace the BB9z package reference with a local path (`../CastSnipLAME`) or `https://github.com/ewuehler/CastSnipLAME.git`.
-3. Leave `import LAME` and `lame_*` calls as they are.
-4. Confirm the app still **embeds** the dynamic framework (LGPL). Do not statically link.
-
-Do not edit this package from inside the CastSnip app repo.
 
 ## Layout
 
 ```
-Package.swift                 # binaryTarget → LAME.xcframework
+Package.swift                 # binaryTarget → GitHub release zip
 scripts/build-xcframework.sh  # fetch, configure, create-xcframework
 Support/module.modulemap      # framework module LAME
 COPYING, LICENSE              # from official LAME 4.0
-LAME.xcframework              # build output (usable by SPM)
-vendor/                       # gitignored tarball + extract
-build/                        # gitignored per-SDK objects
 ```

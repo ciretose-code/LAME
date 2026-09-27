@@ -157,7 +157,7 @@ write_info_plist() {
 	<key>CFBundleExecutable</key>
 	<string>LAME</string>
 	<key>CFBundleIdentifier</key>
-	<string>io.castsnip.LAME</string>
+	<string>code.ciretose.LAME</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
@@ -304,4 +304,4 @@ find "$XCFRAMEWORK" -name LAME -type f -o -name LAME -type l | while read -r bin
     log "  $(lipo -info "$bin" 2>/dev/null || file "$bin")"
 done
 log "Size: $(du -sh "$XCFRAMEWORK" | awk '{print $1}')"
-log "Done. Package.swift binaryTarget path: LAME.xcframework"
+log "Done. Zip with: ditto -c -k --keepParent LAME.xcframework LAME.xcframework.zip"

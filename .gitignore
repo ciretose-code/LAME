@@ -29,5 +29,6 @@ config.log
 config.status
 libtool
 
-# Keep the built xcframework in-repo for local-first use once created.
-# Re-run ./scripts/build-xcframework.sh after a clean checkout if it is missing.
+# Built xcframework and release zip (published via GitHub Releases)
+/LAME.xcframework/
+/LAME.xcframework.zip
