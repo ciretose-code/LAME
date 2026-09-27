@@ -12,7 +12,7 @@ Owner: Eric Wuehler.
 |---|---|---|
 | LAME version | 3.100 (2017) | **4.0** (2026) |
 | Linkage | Dynamic (LGPL) | Dynamic (LGPL) |
-| Platforms | All Apple OSes | macOS arm64 + x86_64 required; iOS device + simulator arm64 when the build succeeds |
+| Platforms | All Apple OSes | macOS Apple Silicon (arm64) only; iOS device + simulator arm64 when the build succeeds |
 
 LAME is LGPL. Shipping it inside an app requires **dynamic** linking so the library can be replaced. This project never produces a static archive for distribution.
 
@@ -39,10 +39,9 @@ Requires macOS and Xcode (this tree was built with Xcode 27).
 That script is the source of truth. It:
 
 1. Downloads the official tarball if needed and checks sha256.
-2. Configures and compiles **per SDK / arch** (`--disable-frontend`, shared library only).
-3. `lipo`s the macOS slices.
-4. Wraps each slice as `LAME.framework` (headers + module map + `@rpath` install name).
-5. Runs `xcodebuild -create-xcframework`.
+2. Configures and compiles **per SDK / arch** (`--disable-frontend`, shared library only). macOS is arm64 only — no Intel slice.
+3. Wraps each slice as `LAME.framework` (headers + module map + `@rpath` install name).
+4. Runs `xcodebuild -create-xcframework`.
 
 macOS-only:
 
@@ -114,7 +113,7 @@ Do not edit this package from inside the CastSnip app repo.
 
 ```
 Package.swift                 # binaryTarget → LAME.xcframework
-scripts/build-xcframework.sh  # fetch, configure, lipo, create-xcframework
+scripts/build-xcframework.sh  # fetch, configure, create-xcframework
 Support/module.modulemap      # framework module LAME
 COPYING, LICENSE              # from official LAME 4.0
 LAME.xcframework              # build output (usable by SPM)

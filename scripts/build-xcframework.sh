@@ -129,8 +129,8 @@ configure_and_build() {
 
     local dylib="${prefix}/lib/libmp3lame.dylib"
     [[ -f "$dylib" ]] || die "missing shared library after ${label} install: $dylib"
-    # Prefer the real dylib (libmp3lame.0.dylib) so lipo/install_name_tool
-    # do not follow a symlink into a path that includes captured junk.
+    # Prefer the real dylib (libmp3lame.0.dylib) so install_name_tool
+    # does not follow a symlink into a path that includes captured junk.
     if [[ -e "${prefix}/lib/libmp3lame.0.dylib" ]]; then
         dylib="${prefix}/lib/libmp3lame.0.dylib"
     fi
@@ -253,19 +253,12 @@ MAC_MIN="-mmacosx-version-min=${MACOSX_DEPLOYMENT_TARGET}"
 IOS_MIN="-miphoneos-version-min=${IOS_DEPLOYMENT_TARGET}"
 SIM_MIN="-mios-simulator-version-min=${IOS_DEPLOYMENT_TARGET}"
 
-log "Building macOS arm64"
+log "Building macOS arm64 (Apple Silicon only)"
 configure_and_build macos-arm64 macosx arm64 aarch64-apple-darwin "$MAC_MIN"
 MAC_ARM64="$(cat "${BUILD_DIR}/obj/macos-arm64.dylib-path")"
-log "Building macOS x86_64"
-configure_and_build macos-x86_64 macosx x86_64 x86_64-apple-darwin "$MAC_MIN"
-MAC_X86_64="$(cat "${BUILD_DIR}/obj/macos-x86_64.dylib-path")"
+log "macos arm64: $(lipo -info "$MAC_ARM64")"
 
-MAC_UNI="${BUILD_DIR}/universal/macos/libmp3lame.dylib"
-mkdir -p "$(dirname "$MAC_UNI")"
-lipo -create "$MAC_ARM64" "$MAC_X86_64" -output "$MAC_UNI"
-log "lipo macos: $(lipo -info "$MAC_UNI")"
-
-assemble_macos_framework "$MAC_UNI" "${FRAMEWORKS_DIR}/macos"
+assemble_macos_framework "$MAC_ARM64" "${FRAMEWORKS_DIR}/macos"
 smoke_nm "${FRAMEWORKS_DIR}/macos/LAME.framework/Versions/A/LAME"
 
 XC_ARGS=(-create-xcframework)
