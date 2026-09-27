@@ -33,7 +33,6 @@ If you ship this xcframework in an app:
 Requires macOS and Xcode (this tree was built with Xcode 27).
 
 ```bash
-cd /Users/ewuehler/Code/CastSnipLAME
 ./scripts/build-xcframework.sh
 ```
 
@@ -82,10 +81,10 @@ Local path (development):
 .package(path: "../CastSnipLAME")
 ```
 
-or a `file://` URL:
+or the GitHub URL:
 
 ```swift
-.package(url: "file:///Users/ewuehler/Code/CastSnipLAME", branch: "main")
+.package(url: "https://github.com/ewuehler/CastSnipLAME.git", branch: "main")
 ```
 
 Then depend on `.product(name: "LAME", package: "LAME")` (Xcode may show the folder name `CastSnipLAME` as the package identity for a path dependency — the **product** is still `LAME`).
@@ -105,7 +104,7 @@ A hosted release zip + checksum can replace the path `binaryTarget` later withou
 ## Switching CastSnip off BB9z
 
 1. Build this package (`./scripts/build-xcframework.sh`) so `LAME.xcframework` exists.
-2. In CastSnip, replace the BB9z package reference with a local path or `file:///Users/ewuehler/Code/CastSnipLAME`.
+2. In CastSnip, replace the BB9z package reference with a local path (`../CastSnipLAME`) or `https://github.com/ewuehler/CastSnipLAME.git`.
 3. Leave `import LAME` and `lame_*` calls as they are.
 4. Confirm the app still **embeds** the dynamic framework (LGPL). Do not statically link.
 
