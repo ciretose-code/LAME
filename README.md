@@ -26,12 +26,13 @@ App targets must **embed** `LAME.framework`. LAME is LGPL, so it has to stay a r
 
 ## Platforms
 
-| | |
-|---|---|
-| macOS | Apple Silicon (arm64) |
-| iOS | Device arm64, Simulator arm64 |
+| | Minimum | Architectures |
+|---|---|---|
+| macOS | 26.0 | arm64 |
+| iOS device | 12.0 | arm64 |
+| iOS Simulator | 14.0 | arm64 |
 
-There is no Intel slice.
+arm64 only. `Package.swift` declares macOS 26 and iOS 12 (Swift tools 6.2), matching the macOS and device slices. The arm64 simulator slice is iOS 14 because that is the first simulator that runs on Apple Silicon.
 
 ## Why 4.1, and why dynamic?
 
