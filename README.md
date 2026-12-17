@@ -1,6 +1,6 @@
 # LAME
 
-[LAME](https://lame.sourceforge.io) **4.0** as a dynamic Apple xcframework, published as a Swift package.
+[LAME](https://lame.sourceforge.io) **4.1** as a dynamic Apple xcframework, published as a Swift package.
 
 The product name is `LAME`, so existing `import LAME` call sites keep working.
 
@@ -8,7 +8,7 @@ The product name is `LAME`, so existing `import LAME` call sites keep working.
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/ciretose-code/LAME.git", from: "4.0.0"),
+    .package(url: "https://github.com/ciretose-code/LAME.git", from: "4.1.0"),
 ]
 ```
 
@@ -33,15 +33,15 @@ App targets must **embed** `LAME.framework`. LAME is LGPL, so it has to stay a r
 
 There is no Intel slice.
 
-## Why 4.0, and why dynamic?
+## Why 4.1, and why dynamic?
 
-LAME 4.0 is the current upstream release (2026). It includes the 3.101 accumulated fixes plus later compiler, bug, and security work. See [upstream history](https://svn.code.sf.net/p/lame/svn/trunk/lame/doc/html/history.html).
+LAME 4.1 is the current upstream release (December 2026). See [upstream history](https://svn.code.sf.net/p/lame/svn/trunk/lame/doc/html/history.html).
 
 LAME is LGPL. Shipping it inside an app requires **dynamic** linking so the library can be replaced. This project never produces a static archive for distribution.
 
 ## License
 
-LAME itself is GNU Library General Public License v2 (or later). The official `COPYING` and `LICENSE` files from the 4.0 tarball are in this repository.
+LAME itself is GNU Library General Public License v2 (or later). The official `COPYING` and `LICENSE` files from the 4.1 tarball are in this repository.
 
 If you ship this xcframework in an app:
 
@@ -83,17 +83,20 @@ Put the checksum in `Package.swift`, tag the release, and attach `LAME.xcframewo
 
 | | |
 |---|---|
-| URL | `https://downloads.sourceforge.net/project/lame/lame/4.0/lame-4.0.tar.gz` |
-| sha256 | `3df5124d5ad3a98312ffd7ba6a9b36230e4f8a3e66d3ce0f425e336c32d216eb` |
+| URL | `https://downloads.sourceforge.net/project/lame/lame/4.1/lame-4.1.tar.gz` |
+| sha256 | `9e429838b6f7d222c1c8b13aba22adf51a3dbb5e85ef835a1a9dc3d17967bb11` |
 
-Same URL and checksum as Homebrew’s `lame` formula and Debian’s `lame_4.0.orig.tar.gz`.
+Same URL and checksum as Homebrew’s `lame` formula.
 
 ### Configure notes
 
 - `--disable-frontend` — library only; no `lame` CLI.
-- `--disable-decoder` — LAME 4.0 requires [libmpg123](https://www.mpg123.de/) for decode. Disabling it keeps the xcframework self-contained (encoder only).
+- `--disable-decoder` — LAME 4.1 requires [libmpg123](https://www.mpg123.de/) for decode. Disabling it keeps the xcframework self-contained (encoder only).
 - `--enable-shared --disable-static` — dynamic `.dylib` only.
-- `ac_cv_prog_cc_c23=no` and `-Wno-implicit-function-declaration` — LAME 4.0 still calls undeclared legacy ID3 APIs that fail as C23 ([upstream bug 517](https://sourceforge.net/p/lame/bugs/517/)).
+- `ac_cv_prog_cc_c23=no` and `-Wno-implicit-function-declaration` — LAME 4.1 still calls undeclared legacy ID3 APIs that fail as C23 ([upstream bug 517](https://sourceforge.net/p/lame/bugs/517/)).
+- Security hardening stays on (the 4.1 default). Configure probes each flag and skips any the Apple toolchain rejects. `--enable-native` is not used; that flag ties the binary to the build machine.
+- 4.1 removed the NASM assembler and the old `--disable-gtktest` switch. ARM NEON routines are built automatically when the compiler supports them.
+- `lame_cv_export_list=yes` — the 4.1 export-list probe links with `-undefined dynamic_lookup`, which current Apple ld rejects. The real link uses `-no-undefined` and `-exported_symbols_list`, so the framework exports only `include/libmp3lame.sym`.
 
 ## Layout
 
@@ -101,5 +104,5 @@ Same URL and checksum as Homebrew’s `lame` formula and Debian’s `lame_4.0.or
 Package.swift                 # binaryTarget → GitHub release zip
 scripts/build-xcframework.sh  # fetch, configure, create-xcframework
 Support/module.modulemap      # framework module LAME
-COPYING, LICENSE              # from official LAME 4.0
+COPYING, LICENSE              # from official LAME 4.1
 ```

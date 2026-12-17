@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build LAME 4.0 as a dynamic Apple xcframework (LGPL requires dynamic linking
+# Build LAME 4.1 as a dynamic Apple xcframework (LGPL requires dynamic linking
 # when shipping in an app). Source of truth for fetch + compile + package.
 #
 # Usage:
@@ -10,10 +10,10 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
-LAME_VERSION="4.0"
+LAME_VERSION="4.1"
 TARBALL_NAME="lame-${LAME_VERSION}.tar.gz"
 TARBALL_URL="https://downloads.sourceforge.net/project/lame/lame/${LAME_VERSION}/${TARBALL_NAME}"
-TARBALL_SHA256="3df5124d5ad3a98312ffd7ba6a9b36230e4f8a3e66d3ce0f425e336c32d216eb"
+TARBALL_SHA256="9e429838b6f7d222c1c8b13aba22adf51a3dbb5e85ef835a1a9dc3d17967bb11"
 
 MACOSX_DEPLOYMENT_TARGET="${MACOSX_DEPLOYMENT_TARGET:-10.13}"
 IOS_DEPLOYMENT_TARGET="${IOS_DEPLOYMENT_TARGET:-12.0}"
@@ -29,6 +29,11 @@ FRAMEWORKS_DIR="${BUILD_DIR}/frameworks"
 XCFRAMEWORK="${ROOT}/LAME.xcframework"
 
 export ac_cv_prog_cc_c23=no
+# LAME 4.1's export-list probe links with `-undefined dynamic_lookup`. Current
+# Apple ld rejects that for a shared-cache-eligible dylib, so configure would
+# skip include/libmp3lame.sym and export every symbol. The real link passes
+# `-no-undefined`, which drops that flag and accepts `-exported_symbols_list`.
+export lame_cv_export_list=yes
 export MACOSX_DEPLOYMENT_TARGET
 
 log() { printf '%s\n' "$*" >&2; }
@@ -118,8 +123,6 @@ configure_and_build() {
             --disable-static \
             --disable-frontend \
             --disable-decoder \
-            --disable-gtktest \
-            --disable-nasm \
             --disable-dependency-tracking \
             --disable-debug
         log "=== make ${label} ==="
