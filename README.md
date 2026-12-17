@@ -28,11 +28,11 @@ App targets must **embed** `LAME.framework`. LAME is LGPL, so it has to stay a r
 
 | | Minimum | Architectures |
 |---|---|---|
-| macOS | 11.0 | arm64 |
+| macOS | 26.0 | arm64 |
 | iOS device | 12.0 | arm64 |
 | iOS Simulator | 14.0 | arm64 |
 
-arm64 only. macOS 11 is the floor because that is the first macOS release that runs on Apple Silicon. The arm64 simulator slice is iOS 14 because that is the first simulator that runs on Apple Silicon. `Package.swift` declares macOS 11 and iOS 12, matching the macOS and device slices.
+arm64 only. `Package.swift` declares macOS 26 and iOS 12 (Swift tools 6.2), matching the macOS and device slices. The arm64 simulator slice is iOS 14 because that is the first simulator that runs on Apple Silicon.
 
 ## Why 4.1, and why dynamic?
 
