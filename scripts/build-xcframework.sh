@@ -15,8 +15,10 @@ TARBALL_NAME="lame-${LAME_VERSION}.tar.gz"
 TARBALL_URL="https://downloads.sourceforge.net/project/lame/lame/${LAME_VERSION}/${TARBALL_NAME}"
 TARBALL_SHA256="9e429838b6f7d222c1c8b13aba22adf51a3dbb5e85ef835a1a9dc3d17967bb11"
 
-MACOSX_DEPLOYMENT_TARGET="${MACOSX_DEPLOYMENT_TARGET:-10.13}"
+MACOSX_DEPLOYMENT_TARGET="${MACOSX_DEPLOYMENT_TARGET:-11.0}"
 IOS_DEPLOYMENT_TARGET="${IOS_DEPLOYMENT_TARGET:-12.0}"
+# arm64 Simulator begins at iOS 14. A lower -mios-simulator-version-min is clamped.
+IOS_SIM_DEPLOYMENT_TARGET="${IOS_SIM_DEPLOYMENT_TARGET:-14.0}"
 BUILD_IOS="${BUILD_IOS:-1}"
 JOBS="$(sysctl -n hw.ncpu 2>/dev/null || echo 4)"
 
@@ -143,11 +145,11 @@ configure_and_build() {
 write_info_plist() {
     local dest="$1"
     local platform="$2" # macos / ios / iossim
-    local supported
+    local supported minimum
     case "$platform" in
-        macos) supported="MacOSX" ;;
-        ios) supported="iPhoneOS" ;;
-        iossim) supported="iPhoneSimulator" ;;
+        macos) supported="MacOSX"; minimum="$MACOSX_DEPLOYMENT_TARGET" ;;
+        ios) supported="iPhoneOS"; minimum="$IOS_DEPLOYMENT_TARGET" ;;
+        iossim) supported="iPhoneSimulator"; minimum="$IOS_SIM_DEPLOYMENT_TARGET" ;;
         *) die "unknown plist platform: $platform" ;;
     esac
     cat >"$dest" <<EOF
@@ -176,7 +178,7 @@ write_info_plist() {
 		<string>${supported}</string>
 	</array>
 	<key>MinimumOSVersion</key>
-	<string>$( [[ "$platform" == "macos" ]] && echo "$MACOSX_DEPLOYMENT_TARGET" || echo "$IOS_DEPLOYMENT_TARGET" )</string>
+	<string>${minimum}</string>
 </dict>
 </plist>
 EOF
@@ -254,7 +256,7 @@ mkdir -p "$FRAMEWORKS_DIR"
 
 MAC_MIN="-mmacosx-version-min=${MACOSX_DEPLOYMENT_TARGET}"
 IOS_MIN="-miphoneos-version-min=${IOS_DEPLOYMENT_TARGET}"
-SIM_MIN="-mios-simulator-version-min=${IOS_DEPLOYMENT_TARGET}"
+SIM_MIN="-mios-simulator-version-min=${IOS_SIM_DEPLOYMENT_TARGET}"
 
 log "Building macOS arm64 (Apple Silicon only)"
 configure_and_build macos-arm64 macosx arm64 aarch64-apple-darwin "$MAC_MIN"
