@@ -1,5 +1,10 @@
 # LAME
 
+[![Release](https://img.shields.io/github/v/release/ciretose-code/LAME)](https://github.com/ciretose-code/LAME/releases/latest)
+![macOS 26+](https://img.shields.io/badge/macOS-26%2B-blue)
+![iOS 12+](https://img.shields.io/badge/iOS-12%2B-blue)
+[![License: LGPL v2+](https://img.shields.io/badge/license-LGPL%20v2%2B-blue)](LICENSE)
+
 [LAME](https://lame.sourceforge.io) **4.1** as a dynamic Apple xcframework, published as a Swift package.
 
 The product name is `LAME`, so existing `import LAME` call sites keep working.
